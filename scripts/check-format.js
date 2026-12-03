@@ -4,7 +4,6 @@ import { join } from 'node:path';
 const ROOT_FILES = [
     'ambient.d.ts',
     'esbuild.js',
-    'IMPLEMENTATION_PLAN.md',
     'metadata.json',
     'package.json',
     'README.md',

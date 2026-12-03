@@ -1,8 +1,21 @@
 node_modules/
 dist/
+release/
+runtime/src/mei/extension/
+runtime/src/mei/LICENSE
 *.compiled
 .env
 .env.*
 !.env.example
 PLAN.md
+docs/audit/
+docs/engineering/
+/demo*/
 
+__pycache__/
+*.pyc
+.venv/
+
+# Coverage data from `npm run test:runtime:coverage`
+.coverage
+.coverage.*
