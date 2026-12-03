@@ -37,12 +37,8 @@
 }
 
 .mei-panel-label {
-    font-family: 'Lobster', cursive;
-    font-size: 16px;
-    font-weight: normal;
     min-width: 34px;
     text-align: center;
-    color: white;
 }
 
 /* ── Popup ───────────────────────────────────────── */
@@ -79,8 +75,7 @@
 }
 
 /* ── Scroll area ─────────────────────────────────── */
-.mei-scroll,
-.mei-settings-scroll {
+.mei-scroll {
     margin-bottom: 6px;
 }
 
@@ -91,13 +86,11 @@
 }
 
 .mei-scroll StScrollBar,
-.mei-settings-scroll StScrollBar,
 .mei-input-scroll StScrollBar {
     width: 6px;
 }
 
 .mei-scroll StScrollBar StBin#vhandle,
-.mei-settings-scroll StScrollBar StBin#vhandle,
 .mei-input-scroll StScrollBar StBin#vhandle {
     width: 4px;
     background-color: rgba(128, 128, 128, 0.5);
@@ -105,7 +98,6 @@
 }
 
 .mei-scroll StScrollBar StBin#trough,
-.mei-settings-scroll StScrollBar StBin#trough,
 .mei-input-scroll StScrollBar StBin#trough {
     background-color: transparent;
 }
@@ -133,13 +125,28 @@
     border-width: 0;
 }
 
+/* While the mic writes: what's heard, read-only, a little dimmer until it's yours to edit. */
+.mei-input.dictating {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.mei-light .mei-input.dictating {
+    color: rgba(0, 0, 0, 0.62);
+}
+
+.mei-light .mei-input StLabel.hint-text {
+    color: rgba(0, 0, 0, 0.58);
+}
+
 /* ── Ask button ──────────────────────────────────── */
+/* The row under the message box keeps the popup's 10px gutters; its buttons sit 8px apart. */
+.mei-composer-buttons {
+    padding: 4px 10px 10px 10px;
+    spacing: 8px;
+}
+
 .mei-ask-btn {
     border-radius: 8px;
-    margin-top: 4px;
-    margin-bottom: 10px;
-    margin-left: 10px;
-    margin-right: 10px;
     padding-top: 4px;
     padding-bottom: 4px;
     font-size: 11px;
@@ -153,22 +160,76 @@
     cursor: pointer;
 }
 
-.mei-ask-btn.loading:hover {
-    opacity: 0.8;
-}
-
-/* ── Copy button ────────────────────────────────── */
-.mei-copy-btn {
-    border-radius: 8px;
-    padding: 4px 12px;
-    font-size: 11px;
-    border: none;
-}
-
-.mei-copy-btn:hover {
-    background-color: white !important;
-    color: black !important;
+.mei-light .mei-ask-btn:not(.loading):hover {
+    background-color: rgba(0, 0, 0, 0.86) !important;
+    color: white !important;
     cursor: pointer;
+}
+
+.mei-ask-btn.loading:hover {
+    opacity: 204;
+}
+
+/* The mic (dictation) and voice (conversation) buttons; one in use widens and inverts. */
+.mei-mic-btn {
+    border-radius: 8px;
+    padding: 4px 10px;
+    border: none;
+    background-color: rgba(128, 128, 128, 0.18);
+}
+
+.mei-mic-btn:hover,
+.mei-mic-btn:focus {
+    background-color: rgba(128, 128, 128, 0.32);
+}
+
+.mei-dark .mei-mic-btn.active {
+    background-color: rgba(255, 255, 255, 0.92);
+    color: black;
+}
+
+.mei-light .mei-mic-btn.active {
+    background-color: rgba(0, 0, 0, 0.85);
+    color: white;
+}
+
+/* The screen switch, on: filled in like a button in use, without taking the row. */
+.mei-dark .mei-mic-btn.on {
+    background-color: rgba(255, 255, 255, 0.92);
+    color: black;
+}
+
+.mei-light .mei-mic-btn.on {
+    background-color: rgba(0, 0, 0, 0.85);
+    color: white;
+}
+
+/* While talking with Mei: in the message box's place, what voice is doing and what it heard. */
+.mei-voice-line {
+    margin: 0 10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    spacing: 2px;
+    background-color: rgba(128, 128, 128, 0.10);
+}
+
+.mei-voice-status {
+    font-size: 11px;
+    opacity: 170;
+}
+
+.mei-voice-heard {
+    font-size: 13px;
+}
+
+.mei-panel-voice {
+    icon-size: 12px;
+    margin-left: 4px;
+}
+
+/* Computer use's chip (§10.3): quiet, like the Shell's own sharing indicator; it is also the Stop button. */
+.mei-computer-chip StLabel {
+    margin-left: 4px;
 }
 
 /* ── Icon buttons (settings, expand, history, clear, new chat, delete, back) ──────────────────────────────── */
@@ -335,23 +396,33 @@
     margin-bottom: 4px;
 }
 
-
-
 /* ── History Message Action Buttons ────────────── */
+/* Under a message: icons whose label slides out on hover or focus. */
 .mei-action-bar {
-    spacing: 8px;
+    spacing: 4px;
     margin-top: 2px;
     margin-bottom: 6px;
+}
+
+/* Under a reply: the first icon close to the text's edge (St has no negative margins: the
+   first button's own padding is what moves). */
+.mei-action-bar.reply .mei-action-btn:first-child {
+    padding-left: 1px;
 }
 
 .mei-action-btn {
     background-color: transparent;
     border: none;
-    padding: 0;
-    border-radius: 4px;
+    padding: 0 5px;
+    border-radius: 6px;
     opacity: 180;
-    width: 22px;
+    min-width: 22px;
     height: 22px;
+}
+
+.mei-action-label {
+    font-size: 11px;
+    padding-left: 4px;
 }
 
 .mei-action-btn:hover {
@@ -362,11 +433,6 @@
 .mei-action-btn.selected {
     opacity: 255;
     background-color: rgba(128, 128, 128, 0.22);
-}
-
-.mei-info-glyph {
-    font-size: 12px;
-    font-weight: bold;
 }
 
 .mei-message-info-panel {
@@ -434,21 +500,6 @@
     font-size: 12px;
 }
 
-.mei-error-copy-btn {
-    border-radius: 6px;
-    padding: 4px 12px;
-    font-size: 11px;
-    border: none;
-    background-color: rgba(128, 128, 128, 0.2);
-    text-align: center;
-}
-
-.mei-error-copy-btn:hover {
-    background-color: white !important;
-    color: black !important;
-    cursor: pointer;
-}
-
 /* ── History View ───────────────────────────────── */
 .mei-history-list {
     margin-left: 10px;
@@ -459,7 +510,6 @@
 
 .mei-history-item-row {
     spacing: 8px;
-    x_expand: true;
 }
 
 .mei-history-title-btn {
@@ -496,140 +546,65 @@
 
 .mei-history-delete-btn.selected {
     opacity: 255;
-    background-color: rgba(220, 80, 80, 0.28) !important;
+    background-color: rgba(128, 128, 128, 0.35) !important;
+}
+
+/* What Mei remembered: one quiet line, with Undo (or Keep / Discard) beside it. */
+.mei-memory-line {
+    spacing: 2px;
+    padding: 2px 2px 4px 2px;
+}
+
+.mei-memory-row {
+    spacing: 6px;
+}
+
+.mei-memory-title {
+    font-size: 11px;
+    font-weight: bold;
+    opacity: 200;
+}
+
+.mei-memory-text {
+    font-size: 11px;
+    opacity: 170;
+}
+
+.mei-memory-row .mei-card-buttons {
+    margin-top: 0;
+}
+
+.mei-attachment-chip {
+    margin: 0 10px 6px 10px;
+    padding: 2px 4px 2px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    background-color: rgba(128, 128, 128, 0.15);
+    spacing: 6px;
+}
+
+.mei-msg-note {
+    font-size: 11px;
+    font-style: italic;
+    margin-bottom: 2px;
+}
+
+.mei-history-heading {
+    font-size: 11px;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+.mei-history-badge {
+    font-size: 11px;
+    font-style: italic;
+    padding-left: 8px;
 }
 
 .mei-history-empty {
     font-size: 13px;
     margin-top: 20px;
-    opacity: 0.7;
-}
-
-/* ── Settings View ───────────────────────────────── */
-.mei-settings-list {
-    margin-left: 10px;
-    margin-right: 10px;
-    margin-bottom: 10px;
-    spacing: 8px;
-}
-
-.mei-settings-section-title {
-    font-size: 10px;
-    font-weight: bold;
-    margin-top: 6px;
-}
-
-.mei-settings-row {
-    spacing: 8px;
-}
-
-.mei-settings-label {
-    font-size: 12px;
-    font-weight: bold;
-    min-width: 76px;
-}
-
-.mei-settings-value-btn,
-.mei-settings-chip {
-    border: none;
-    border-radius: 8px;
-    padding: 5px 10px;
-    font-size: 11px;
-}
-
-.mei-settings-value-btn {
-    min-width: 112px;
-    text-align: center;
-}
-
-.mei-settings-segment-row {
-    spacing: 5px;
-}
-
-.mei-settings-chip.selected {
-    font-weight: bold;
-}
-
-.mei-settings-entry {
-    border: none;
-    border-radius: 8px;
-    padding: 5px 8px;
-    font-size: 12px;
-    min-width: 190px;
-}
-
-.mei-settings-save-field-btn {
-    border: none;
-    border-radius: 8px;
-    padding: 4px;
-    width: 26px;
-    height: 26px;
-}
-
-.mei-settings-nav-row {
-    border: none;
-    border-radius: 8px;
-    padding: 10px;
-}
-
-.mei-settings-nav-content {
-    spacing: 10px;
-}
-
-.mei-settings-nav-label {
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.mei-settings-status {
-    font-size: 11px;
-    opacity: 170;
-}
-
-.mei-settings-actions-row {
-    spacing: 8px;
-}
-
-.mei-settings-fetch-row {
-    spacing: 8px;
-}
-
-.mei-log-page-label {
-    font-size: 11px;
-    opacity: 170;
-}
-
-.mei-model-dropdown {
-    border-radius: 8px;
-    padding: 4px;
-    spacing: 3px;
-}
-
-.mei-model-option {
-    border: none;
-    border-radius: 6px;
-    padding: 5px 8px;
-    font-size: 11px;
-    text-align: left;
-}
-
-.mei-model-option.selected {
-    font-weight: bold;
-}
-
-.mei-log-scroll {
-    border-radius: 8px;
-}
-
-.mei-log-box {
-    spacing: 0;
-}
-
-.mei-log-text {
-    border-radius: 8px;
-    padding: 8px;
-    font-family: monospace;
-    font-size: 10px;
+    opacity: 178;
 }
 
 /* ── Streaming / Thinking ─────────────────────────── */
@@ -664,4 +639,336 @@
 
 .mei-streaming-answer {
     spacing: 8px;
+}
+
+/* ── Agent cards (activity, plan, approval, question, outcome) ── */
+.mei-activity {
+    spacing: 2px;
+    padding: 2px 2px 4px 2px;
+}
+
+.mei-activity-row {
+    spacing: 6px;
+    font-size: 12px;
+}
+
+.mei-activity-row.skipped,
+.mei-activity-row.refused {
+    opacity: 160;
+}
+
+.mei-activity-row.failed .mei-activity-text {
+    font-weight: bold;
+}
+
+/* Marks: the system's symbolic icons, in the text's color, never colored by meaning. */
+.mei-mark {
+    icon-size: 12px;
+    min-width: 14px;
+    margin-top: 2px;
+    opacity: 190;
+}
+
+.mei-activity-row.failed .mei-mark {
+    opacity: 255;
+}
+
+.mei-activity-text,
+.mei-card-text {
+    font-size: 12px;
+}
+
+/* Behind a reply's Steps, Checks and Info icons. */
+.mei-detail-panel {
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    spacing: 4px;
+    background-color: rgba(128, 128, 128, 0.10);
+}
+
+.mei-detail-title {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.mei-detail-note {
+    font-size: 12px;
+    opacity: 200;
+}
+
+/* What Mei waits for, in the input area's place. */
+/* What Mei waits on the person for: Mei asking, in a reply's own text and place (no box), with its
+   choices under it and the message box's line for anything else. */
+.mei-interaction {
+    margin: 4px 10px 10px 10px;
+    padding: 0 2px;
+    spacing: 4px;
+}
+
+.mei-interaction-title {
+    font-size: 13px;
+}
+
+.mei-interaction-details {
+    spacing: 2px;
+    padding: 2px 0;
+}
+
+.mei-details-toggle {
+    font-size: 11px;
+    padding: 0;
+    border: none;
+    background: none;
+    opacity: 170;
+}
+
+.mei-details-toggle:hover,
+.mei-details-toggle:focus {
+    opacity: 255;
+}
+
+/* The answer line: the message box as it always looks, under the choices. */
+.mei-interaction-entry {
+    margin-top: 10px;
+    padding: 0;
+    font-size: 13px;
+    min-height: 22px;
+    border: none;
+    border-width: 0;
+    background-color: transparent;
+}
+
+.mei-interaction-entry:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.mei-card-muted {
+    font-size: 11px;
+    opacity: 170;
+}
+
+.mei-card-line {
+    spacing: 6px;
+}
+
+.mei-card-buttons {
+    spacing: 6px;
+    margin-top: 4px;
+}
+
+.mei-card-btn {
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px;
+    border: none;
+    background-color: rgba(128, 128, 128, 0.20);
+}
+
+.mei-card-btn:hover,
+.mei-card-btn:focus {
+    background-color: rgba(128, 128, 128, 0.32);
+}
+
+/* The one emphasis: the suggested choice in the text's own color, inverted. */
+.mei-dark .mei-card-btn.suggested,
+.mei-dark .mei-card-btn:checked {
+    background-color: rgba(255, 255, 255, 0.92);
+    color: black;
+}
+
+.mei-light .mei-card-btn.suggested,
+.mei-light .mei-card-btn:checked {
+    background-color: rgba(0, 0, 0, 0.85);
+    color: white;
+}
+
+
+
+/* Drag and drop (decision 0026): a drag from another app is over the button and will attach there. */
+.mei-panel-button.drop-target {
+    background-color: rgba(128, 128, 128, 0.3);
+    box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.6);
+}
+
+/* ── The large page (decision 0034) ─────────────── */
+.mei-page-bar {
+    spacing: 8px;
+    margin-bottom: 0;
+}
+
+.mei-page-title {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.mei-page-actions {
+    spacing: 6px;
+}
+
+.mei-page-body {
+    padding: 12px;
+}
+
+.mei-card-btn.insensitive {
+    opacity: 110;
+}
+
+.mei-viewer-mono {
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.mei-viewer-note {
+    padding-bottom: 6px;
+}
+
+.mei-viewer-pages {
+    spacing: 12px;
+    padding: 4px 0;
+}
+
+/* A page waiting to be drawn: a quiet sheet, not a white flash. */
+.mei-viewer-page {
+    background-color: rgba(128, 128, 128, 0.15);
+}
+
+.mei-viewer-info {
+    spacing: 8px;
+}
+
+.mei-viewer-info-name {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+/* What Mei is doing: the picture, the steps beside it, the buttons under both. */
+.mei-work-main {
+    spacing: 16px;
+}
+
+.mei-work-picture {
+    border-radius: 8px;
+    background-color: rgba(128, 128, 128, 0.10);
+}
+
+.mei-work-caption {
+    padding-top: 6px;
+    font-size: 11px;
+}
+
+.mei-work-column {
+    spacing: 6px;
+}
+
+.mei-work-heading {
+    font-size: 11px;
+    font-weight: bold;
+    opacity: 180;
+}
+
+.mei-work-waiting {
+    spacing: 4px;
+    padding-top: 8px;
+}
+
+.mei-work-buttons {
+    padding-top: 12px;
+}
+
+/* The latest picture at the top of a task's steps; a click opens the work page. */
+.mei-work-thumbnail {
+    border-radius: 6px;
+    margin-bottom: 4px;
+    background-color: rgba(128, 128, 128, 0.12);
+}
+
+.mei-work-thumbnail:hover,
+.mei-work-thumbnail:focus {
+    background-color: rgba(128, 128, 128, 0.24);
+}
+
+.mei-attachment-open {
+    border-radius: 6px;
+}
+
+.mei-msg-note-link:hover,
+.mei-msg-note-link:focus {
+    text-decoration: underline;
+}
+
+/* The Live bar (decision 0040): under the buttons, in the same gutters, drawn in the popup's text colour. */
+.mei-voice-bar {
+    margin: 0 10px 10px 10px;
+}
+
+/* ── Theme surfaces (dark / light) ──────────────── */
+.mei-container.mei-dark {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+.mei-container.mei-light {
+    background-color: #ffffff;
+    color: #000000;
+}
+
+.mei-dark .mei-input {
+    color: #ffffff;
+    caret-color: #ffffff;
+    -st-hint-color: rgba(255, 255, 255, 0.35);
+}
+
+.mei-light .mei-input {
+    color: #000000;
+    caret-color: #000000;
+    -st-hint-color: rgba(0, 0, 0, 0.35);
+}
+
+.mei-dark .mei-ask-btn,
+.mei-dark .mei-error-pill,
+.mei-dark .mei-message-info-panel {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.mei-light .mei-ask-btn,
+.mei-light .mei-error-pill,
+.mei-light .mei-message-info-panel {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: #000000;
+}
+
+.mei-dark .mei-top-bar .mei-icon-btn,
+.mei-dark .mei-history-empty,
+.mei-dark .mei-history-heading,
+.mei-dark .mei-history-delete-btn {
+    color: #a0a0a0;
+}
+
+.mei-light .mei-top-bar .mei-icon-btn,
+.mei-light .mei-history-empty,
+.mei-light .mei-history-heading,
+.mei-light .mei-history-delete-btn {
+    color: #666666;
+}
+
+.mei-history-header-title {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.mei-dark .mei-history-header-title,
+.mei-dark .mei-history-title-btn {
+    color: #ffffff;
+}
+
+.mei-light .mei-history-header-title,
+.mei-light .mei-history-title-btn {
+    color: #000000;
+}
+
+.mei-history-title-btn {
+    background-color: rgba(128, 128, 128, 0.15);
 }

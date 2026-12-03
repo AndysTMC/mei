@@ -8,7 +8,7 @@ import {
     inlineMarkup,
     sanitizeUrl,
     stripPangoTags,
-} from '../src/ui/messageText.js';
+} from '../src/domain/markdown/text.js';
 
 test('sanitizeUrl accepts only http, https, and mailto URLs', () => {
     assert.equal(sanitizeUrl(' https://example.test/path?a=1&amp;b=2 '), 'https://example.test/path?a=1&b=2');
@@ -29,7 +29,15 @@ test('inlineMarkup escapes Pango text while preserving supported inline markup',
         'bad'
     );
     assert.equal(inlineMarkup('~~gone~~ *italic* _also_ \\*literal*'), '<s>gone</s> <i>italic</i> <i>also</i> *literal*');
+    // Underscores inside words stay underscores.
+    assert.equal(inlineMarkup('set XDG_DATA_HOME and user_id_map, _a_ and _two words_'),
+        'set XDG_DATA_HOME and user_id_map, <i>a</i> and <i>two words</i>');
     assert.equal(inlineMarkup('<https://example.test> <mailto:a@example.test>'), '<span underline="single">https://example.test</span> <span underline="single">mailto:a@example.test</span>');
+    // URLs containing emphasis characters or query ampersands stay intact, while link labels still render emphasis.
+    assert.equal(
+        inlineMarkup('[**Docs**](https://example.test/a*b*c_d_e~f~) and <https://example.test/p?a=1&b=2>'),
+        '<span underline="single"><b>Docs</b></span> and <span underline="single">https://example.test/p?a=1&amp;b=2</span>'
+    );
 });
 
 test('extractLinks deduplicates links and ignores images or unsafe protocols', () => {

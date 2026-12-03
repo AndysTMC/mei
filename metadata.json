@@ -1,6 +1,6 @@
 {
   "name": "Mei",
-  "description": "Mei is an AI assistant",
+  "description": "Mei is an AI assistant panel for GNOME Shell backed by the local mei-runtime user service. Reads the primary selection or clipboard only when you assign and trigger the optional Ask-about-this shortcut or approve a clipboard tool action.",
   "uuid": "mei@andystmc.com",
   "url": "https://github.com/AndysTMC/Mei",
   "version": 1,

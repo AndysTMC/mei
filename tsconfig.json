@@ -18,5 +18,5 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["ambient.d.ts", "src/**/*.ts"]
+  "include": ["ambient.d.ts", "src/**/*.ts", "tests/**/*.ts"]
 }

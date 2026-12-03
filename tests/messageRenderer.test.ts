@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { formatThinkingPreview, renderMessageBlocks } from '../src/ui/messageRenderer.js';
+import { formatThinkingPreview, renderMessageBlocks } from '../src/shell/views/markdown/renderer.js';
 
-const options = { role: 'assistant' as const, expanded: true, allowImages: false, enableMath: true };
+const options = { role: 'assistant' as const, compact: false, allowImages: false, enableMath: true };
 
 test('renderMessageBlocks parses all supported block-level constructs', () => {
     const markdown = [
@@ -131,4 +131,32 @@ test('renderMessageBlocks bounds table cells while retaining full copy formats',
     assert.equal(table.originalColumnCount, 30);
     assert.match(table.markdown, /R199C29/);
     assert.match(table.csv, /R199C29/);
+});
+
+test('a numbered list keeps its own numbers across paragraphs, with bullets under an item', () => {
+    const markdown = ['1. **Timebox it**', '   Treat it as planning.', '', '2. **Three steps:**',
+        '   - **Clear:** your inbox', '   - **Reflect:** what slipped', '', '3. **A checklist**'].join('\n');
+    const lists = renderMessageBlocks(markdown, options).blocks.filter(b => b.type === 'orderedList');
+    const items = lists.flatMap(list => list.type === 'orderedList' ? list.items : []);
+    assert.deepEqual(items.map(item => [item.number ?? '•', item.depth]),
+        [[1, 0], [2, 0], ['•', 1], ['•', 1], [3, 0]]);
+});
+
+test('renderMessageBlocks bounds adversarial wide sparse tables at parse time without blocking', () => {
+    const header = `|${Array.from({ length: 1000 }, (_v, i) => `c${i}`).join('|')}|`;
+    const sep = `|${Array.from({ length: 1000 }, () => '---').join('|')}|`;
+    const sparseRows = Array.from({ length: 10000 }, () => '|x|').join('\n');
+    const source = `${header}\n${sep}\n${sparseRows}`;
+
+    const started = performance.now();
+    const model = renderMessageBlocks(source, options);
+    const elapsedMs = performance.now() - started;
+
+    const table = model.blocks.find(block => block.type === 'table');
+    assert.ok(table && table.type === 'table');
+    assert.ok(elapsedMs < 500, `parsing took too long: ${elapsedMs.toFixed(1)}ms`);
+    assert.equal(table.originalColumnCount, 1000);
+    assert.equal(table.originalRowCount, 10000);
+    assert.ok((table.rows.length + 1) * table.headers.length <= 500);
+    assert.equal(table.markdown, source);
 });
