@@ -10,10 +10,18 @@
 - Lint / typecheck: `npm run typecheck` (`npm run lint` is the same)
 - Format: `npm run format:check`
 - Build: `npm run build`
-- Check (test + typecheck + format + build): `npm run check`
-- Live provider smoke: `npm run smoke:providers` (needs a local `.env` from `.env.example`; never commit `.env`)
+- Check (test + typecheck + format + build + UI-only bundle check): `npm run check`
+- Live provider smoke: `npm run smoke:providers` (runs `runtime/tests/live_smoke.py`; needs a local `.env` from `.env.example`; keys are never printed; never commit `.env`)
+- Runtime (Python, `runtime/`): `cd runtime && uv sync && uv run pytest` (process tests need `dbus-run-session`; add `-m "not voice_models"` for the fast deterministic suite)
+- Runtime lint / typecheck: `npm run lint:runtime` (`ruff` + `pyright`)
+- Protocol fixtures (after changing `runtime/src/mei/protocol.py` or event payloads): `cd runtime && uv run python tests/make_fixtures.py`
+- End-to-end in a nested Shell (dev build, private session and home, mock provider): `scripts/e2e-stage1.sh` and `scripts/e2e-computer.sh`
+- Evals (agent tasks scored by the world they leave): `npm run eval` (scripted model); `npm run eval -- --provider <id>` uses that provider's key and model from `.env` and can use quota
+- Install test (install, upgrade, uninstall, purge in a private home): `scripts/install-test.sh`
+- Release build (wheel with the extension inside, plus a pinned `install.sh`): `scripts/build-release.sh`
+- Run this checkout on your own session: `npm run build && npm run install:ext` (links `dist/` as the extension), then `cd runtime && uv run mei-runtime install-dev` (this checkout's runtime becomes the service); log out and back in. Undo with `uv run mei-runtime uninstall-dev`. `mei-runtime install` leaves a symlinked extension alone unless `--force`.
 
-System deps for a real Shell install: GNOME Shell 50, `glib-compile-schemas`, optional mutter for nested sessions. Enable with `gnome-extensions enable mei@andystmc.com`.
+System deps for a real Shell install: GNOME Shell 50+, a keyring, `gsettings`/`gdbus`/`dconf` (checked by `install.sh --check`), `glib-compile-schemas` to build, optional mutter for nested sessions. Call system GLib tools by absolute path (`/usr/bin/gsettings`): Homebrew's can shadow them and silently ignore dconf.
 
 ## Hard rules
 
@@ -23,12 +31,11 @@ System deps for a real Shell install: GNOME Shell 50, `glib-compile-schemas`, op
 - For work that will edit more than two files, write `PLAN.md` first. Overwrite it each loop. Do not commit an empty `PLAN.md`.
 - Run the targeted test (or `npm run typecheck` when there is no test) before calling the task done.
 - README feature copy is not proof of shipped behavior. The extension is panel chat until the code says otherwise.
-- `IMPLEMENTATION_PLAN.md` is a finished remediation checklist. Do not treat it as current architecture or test counts.
 - Do not rewrite accepted files in `docs/decisions/`. Supersede with a new record.
 
 ## Authority
 
-- Level 0 (not facts): `PLAN.md`, chat, `IMPLEMENTATION_PLAN.md`
+- Level 0 (not facts): `PLAN.md`, chat
 - Level 2 (constraints): accepted files in `docs/decisions/`
 - Level 3 (prefer over prose): `dist/`, compiled GSettings under `dist/schemas/`
 - Level 4 (do not edit unless asked): this file, `LICENSE`, `metadata.json`
@@ -40,9 +47,14 @@ System deps for a real Shell install: GNOME Shell 50, `glib-compile-schemas`, op
 | What this is | README.md |
 | Extension id / Shell version | metadata.json |
 | Portfolio snapshot | .andystmc/project.json |
+| Comprehensive architecture & diagrams | docs/architecture/architecture.md |
+| Architecture map & verification suites | docs/architecture/system-map.md |
+| Coding & architecture standards | docs/architecture/coding-standards.md |
+| IPC contract (D-Bus methods & events) | docs/reference/ipc-protocol.md |
+| SQLite schema & migrations | docs/reference/database-schema.md |
 | Why a choice was made | docs/decisions/ |
 | Settings contract | schemas/org.gnome.shell.extensions.mei.gschema.xml |
-| Entrypoints | src/extension.ts, src/prefs.ts |
+| Entrypoints | src/shell/extension.ts, src/prefs/prefs.ts, src/shell/dropWindow.ts, runtime/src/mei/app.py |
 
 ## After you finish
 
