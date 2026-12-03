@@ -1,0 +1,95 @@
+[project]
+name = "mei-runtime"
+version = "0.1.0"
+description = "Mei agent runtime: the user service behind the Mei GNOME Shell extension"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "GPL-3.0-only"
+dependencies = [
+    "cryptography>=44,<50",
+    # Pinned: mei.channels.dbus.dbus_patch fixes an EAGAIN bug in exactly this version (ADR 0003).
+    "dbus-fast==5.2.0",
+    "httpx>=0.28,<1",
+    "msgspec>=0.19,<1",
+]
+
+[project.optional-dependencies]
+# Local voice (decision 0017): wake word, VAD, speech to text, and text to speech on onnxruntime.
+# The GPU build of sherpa-onnx is a separate, optional download (setup offers it with an NVIDIA GPU).
+voice = ["sherpa-onnx==1.13.8", "sherpa-onnx-core==1.13.8", "numpy>=2,<3"]  # -core: the native library, which the lock otherwise misses
+
+[project.scripts]
+mei-runtime = "mei.__main__:main"
+
+[dependency-groups]
+# numpy: the voice tests build audio, with or without the voice extra.
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=7",
+    "hypothesis>=6.170",
+    "numpy>=2,<3",
+    "ruff>=0.17.5",
+    "pyright>=1.1.414",
+]
+
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mei"]
+# The built Shell extension and root LICENSE, copied in by scripts/build-release.sh (gitignored, so listed here).
+artifacts = ["src/mei/extension/**", "src/mei/LICENSE"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = [".", "tests/support"]  # evals package + shared test harnesses/fixtures
+markers = [
+    "voice_models: live local ONNX voice-model pipeline tests (run by default when models exist; skip via -m 'not voice_models')",
+]
+
+[tool.coverage.run]
+source = ["mei"]
+branch = true
+
+[tool.ruff]
+line-length = 125
+target-version = "py312"
+src = ["src", "."]
+
+[tool.ruff.lint]
+# Mistakes, async hazards, simplifications, modern Python 3.12 idioms, and complexity ceilings.
+# No auto-formatter runs here; layout remains the author's call.
+select = ["E", "F", "W", "B", "BLE", "ASYNC", "PLE", "PLW", "S", "SIM", "UP", "RUF", "C901"]
+ignore = [
+    "PLW2901",  # rebinding a loop variable to its cleaned form is the idiom here
+    "S608",  # SQL is built only from placeholders and names fixed in code; values are always parameters
+    "E501",  # no formatter runs here; long lines are the author's call
+    "ASYNC109",  # a `timeout` parameter passed down to a subprocess or request is the interface here
+    "S101",  # assert: tests, and narrowing invariants
+    "S311",  # random is used for retry jitter, never for secrets
+    "S603", "S607",  # running programs is this runtime's job; arguments are lists, never a shell string
+    "S108",  # /tmp paths name mounts inside the sandbox, not files on the host
+    "RUF001", "RUF002", "RUF003",  # intentional typographic punctuation (curly quotes, dashes, arrows) in UI copy/docs
+    "SIM108",  # prefer readable if/else blocks over dense inline ternary expressions
+    "SIM905",  # whitespace-separated word lists in triple-quoted strings are cleaner than 60-element list literals
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 25
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["F811", "S1", "S6", "B", "ASYNC", "PLW", "RUF006", "E741", "SIM", "UP", "C901", "RUF005", "RUF012", "RUF021", "RUF059"]
+"evals/**" = ["S", "ASYNC", "BLE", "SIM", "UP", "C901", "RUF"]
+
+[tool.pyright]
+include = ["src/mei"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+reportMissingModuleSource = false  # `gi` has stubs only (typings/): the real module is the system Python's
+reportUnnecessaryTypeIgnoreComment = "error"
+reportDuplicateImport = "error"
+reportUnnecessaryCast = "warning"

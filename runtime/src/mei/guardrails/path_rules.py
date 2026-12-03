@@ -1,0 +1,165 @@
+"""Which paths are off limits, which need a card even to read, and which are too big to change
+without asking (§13.2 hard denies, §13.4 sensitive resources).
+
+Each check looks at the path as given and at where its symlinks lead, so a link inside Documents
+that points into ~/.ssh is treated as ~/.ssh.
+"""
+
+import errno
+import os
+import stat
+from fnmatch import fnmatch
+from pathlib import Path
+
+# Never, from any tool (§13.2): keys, keyrings, browser profiles.
+_DENIED_UNDER_HOME = (
+    ".ssh", ".gnupg", ".local/share/keyrings", ".password-store", ".pki",
+    ".mozilla", ".thunderbird", "snap/firefox", ".config/google-chrome", ".config/chromium",
+    ".config/BraveSoftware", ".config/microsoft-edge", ".config/vivaldi", ".config/opera",
+    ".var/app/org.mozilla.firefox", ".var/app/org.mozilla.Thunderbird", ".var/app/com.google.Chrome",
+    ".var/app/org.chromium.Chromium", ".var/app/com.brave.Browser", ".var/app/com.microsoft.Edge",
+)
+# Ask every time, even to read: credentials and secrets people keep in ordinary files.
+_SENSITIVE_UNDER_HOME = (
+    ".aws", ".azure", ".config/gcloud", ".kube", ".docker", ".netrc", ".pgpass", ".git-credentials",
+    ".config/gh", ".npmrc", ".pypirc", ".cargo/credentials.toml", ".config/rclone",
+)
+_SENSITIVE_NAMES = (".env", ".env.*", "*.kdbx", "*.pem", "*.key", "*.p12", "*.pfx", "id_rsa*", "id_ecdsa*",
+                    "id_ed25519*", "id_dsa*", "*.gpg", "*.asc")
+_SENSITIVE_SYSTEM = ("/proc", "/sys", "/etc/ssh", "/root", "/var/lib")
+# Writing here makes something run later (at login, in a shell, from the app grid): always ask.
+_RUNS_CODE_UNDER_HOME = (
+    ".bashrc", ".bash_profile", ".bash_login", ".profile", ".zshrc", ".zprofile", ".zshenv", ".config/fish",
+    ".config/autostart", ".config/systemd", ".config/environment.d", ".local/share/applications",
+    ".local/share/dbus-1", ".local/share/gnome-shell/extensions", ".local/bin", "bin", ".xprofile", ".xsessionrc",
+    ".pam_environment", ".config/gtk-3.0/settings.ini", ".gitconfig", ".ssh/config",
+)
+# Changing one of these as a whole (not something inside it) always needs a card.
+_PROTECTED_UNDER_HOME = ("", ".config", ".local", ".local/share", ".cache", ".var", ".var/app", "snap")
+
+
+class PathRules:
+    def __init__(self, home: Path, user_dirs: dict[str, Path], mei_dirs: list[Path]) -> None:
+        self.home = home
+        # Each root as written and as it resolves: ~/Downloads may be a link to another drive.
+        self._denied = _both([home / p for p in _DENIED_UNDER_HOME] + list(mei_dirs))
+        self._sensitive = _both([home / p for p in _SENSITIVE_UNDER_HOME] + [Path(p) for p in _SENSITIVE_SYSTEM])
+        self._protected = set(_both([home / p for p in _PROTECTED_UNDER_HOME] + list(user_dirs.values()) + [Path("/")]))
+        self._runs_code = _both([home / p for p in _RUNS_CODE_UNDER_HOME])
+
+    def denied(self, path: Path) -> bool:
+        return any(inside(p, root) for p in _views(path) for root in self._denied)
+
+    def sensitive(self, path: Path) -> bool:
+        return any(inside(p, root) for p in _views(path) for root in self._sensitive) or \
+            any(fnmatch(p.name, pattern) for p in _views(path) for pattern in _SENSITIVE_NAMES)
+
+    def runs_code(self, path: Path) -> bool:
+        """Is this a place where a written file is later run (shell start-up, autostart, app launchers)?"""
+        return any(inside(p, root) for p in _views(path) for root in self._runs_code)
+
+    def protected(self, path: Path) -> bool:
+        return any(p in self._protected for p in _views(path))
+
+    def holds_denied(self, folder: Path) -> bool:
+        """Does this folder contain one Mei never touches (so mounting it whole would expose it)?"""
+        return any(v == root or v in root.parents for v in _views(folder) for root in self._denied)
+
+    def _lexical_secret(self, candidates: list[Path], name: str) -> bool:
+        return (any(inside(p, root) for p in candidates for root in self._denied)
+                or any(inside(p, root) for p in candidates for root in self._sensitive)
+                or any(fnmatch(name, pattern) for pattern in _SENSITIVE_NAMES))
+
+    def _fd_entry_secret(self, fd: int, name: str, base: Path, entry_rel: Path, root_views: list[Path]) -> bool:
+        if self._lexical_secret([rv / entry_rel for rv in root_views], name):
+            return True
+        try:
+            st = os.lstat(name, dir_fd=fd)
+        except OSError as err:
+            return err.errno != errno.ENOENT  # fail closed on unreadable entries; gone entries are benign
+        if not stat.S_ISLNK(st.st_mode):
+            return False
+        try:
+            raw_target = Path(os.readlink(name, dir_fd=fd))
+        except OSError:
+            return self.sensitive(base / name) or self.denied(base / name)
+        target = Path(os.path.normpath(raw_target if raw_target.is_absolute() else (base / raw_target)))
+        return self.sensitive(target) or self.denied(target)
+
+    def secrets_under(self, folder: Path, limit: int = 20_000, *, dir_fd: int | None = None) -> tuple[list[Path], bool]:
+        """Sensitive files and folders inside `folder`, to hide from a command that mounts it.
+        With `dir_fd` (the folder held open), the walk starts there, never follows a link, and checks
+        each entry via `fd` without redundant host `realpath` syscalls (resolving only symlinks via
+        `os.readlink(name, dir_fd=fd)`).
+        The second value is False if the walk hit `limit` entries or could not inspect a subdirectory."""
+        found: list[Path] = []
+        seen = 0
+        walk_error = False
+
+        def _on_error(_err: OSError) -> None:
+            nonlocal walk_error
+            walk_error = True
+
+        if dir_fd is None:
+            for here, dirs, files in os.walk(folder, onerror=_on_error):
+                if walk_error:
+                    return found, False
+                base = Path(here)
+                for name in list(dirs):
+                    if self.sensitive(base / name) or self.denied(base / name):
+                        found.append(base / name)
+                        dirs.remove(name)
+                for name in files:
+                    seen += 1
+                    if seen > limit:
+                        return found, False
+                    if self.sensitive(base / name) or self.denied(base / name):
+                        found.append(base / name)
+                seen += len(dirs)
+                if seen > limit:
+                    return found, False
+            return found, not walk_error
+        root_views = _views(folder)
+        for rel, dirs, files, fd in os.fwalk(".", dir_fd=dir_fd, follow_symlinks=False, onerror=_on_error):
+            if walk_error:
+                return found, False
+            rel_path = Path() if rel == "." else Path(rel)
+            base = folder if rel == "." else folder / rel_path
+            for name in list(dirs):
+                if self._fd_entry_secret(fd, name, base, rel_path / name, root_views):
+                    found.append(base / name)
+                    dirs.remove(name)
+            for name in files:
+                seen += 1
+                if seen > limit:
+                    return found, False
+                if self._fd_entry_secret(fd, name, base, rel_path / name, root_views):
+                    found.append(base / name)
+            seen += len(dirs)
+            if seen > limit:
+                return found, False
+        return found, not walk_error
+
+    def skip_when_walking(self, path: Path) -> bool:
+        """Directories a search never enters, whatever it is asked to include."""
+        return self.denied(path) or self.sensitive(path)
+
+
+def inside(path: Path, root: Path) -> bool:
+    return path == root or root in path.parents
+
+
+def _both(roots: list[Path]) -> list[Path]:
+    return list(dict.fromkeys(v for r in roots for v in _views(r)))
+
+
+def _views(path: Path) -> list[Path]:
+    """The path as written and as resolved (its nearest existing ancestor's real path, plus the rest)."""
+    views = [path]
+    try:
+        real = Path(os.path.realpath(path))
+    except (OSError, ValueError):
+        return views
+    if real != path:
+        views.append(real)
+    return views

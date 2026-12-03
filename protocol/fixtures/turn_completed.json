@@ -1,0 +1,258 @@
+{
+ "description": "A new conversation, one streamed reply with thinking, completed.",
+ "attach": {
+  "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+  "seq": 1,
+  "mode": "snapshot",
+  "snapshot": {
+   "conversations": []
+  },
+  "streams": []
+ },
+ "events": [
+  {
+   "v": 2,
+   "type": "conversation.created",
+   "event_id": "0dbeaa1b-d5f7-41da-87f3-3d875edc0525",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.458Z",
+   "required": true,
+   "seq": 2,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": null,
+   "payload": {
+    "conversation": {
+     "id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+     "title": "Remember this?",
+     "created_at": 1796103051458,
+     "updated_at": 1796103051458
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "message.completed",
+   "event_id": "347facbc-d3a4-401b-b494-5d8cdb4084fd",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.458Z",
+   "required": true,
+   "seq": 3,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": null,
+   "payload": {
+    "message": {
+     "id": "5d237ce9-b139-44ac-9b1d-1588ad57e074",
+     "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+     "task_id": null,
+     "role": "user",
+     "content": "Remember this?",
+     "thinking": null,
+     "metadata": {},
+     "created_at": 1796103051458
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "task.accepted",
+   "event_id": "e66ad4e9-10ee-4327-b220-8795f99fc1fa",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.459Z",
+   "required": true,
+   "seq": 4,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+   "payload": {
+    "task": {
+     "id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+     "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+     "state": "ACCEPTED",
+     "input_message_id": "5d237ce9-b139-44ac-9b1d-1588ad57e074",
+     "error": null,
+     "created_at": 1796103051458,
+     "updated_at": 1796103051458,
+     "mode": "INTERACTIVE",
+     "plan": {},
+     "outcome": null
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "task.state_changed",
+   "event_id": "4ad35427-9a9a-4a4c-ad5c-4a00e0617328",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.459Z",
+   "required": true,
+   "seq": 5,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+   "payload": {
+    "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+    "from": "ACCEPTED",
+    "to": "RUNNING",
+    "error": null
+   }
+  },
+  {
+   "v": 2,
+   "type": "model.started",
+   "event_id": "eaf257bb-c047-40ed-94a9-de69c0355f2a",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.460Z",
+   "required": true,
+   "seq": 6,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+   "payload": {
+    "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+    "turn_id": "05fea54a-076f-4f15-8506-2f0e00bc7bf4",
+    "attempt": 1,
+    "message_id": "f9c6552b-6464-46bf-bd14-3dd47bc97924",
+    "provider": {
+     "id": "fake",
+     "label": "Fake",
+     "model": "fake-1"
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "message.delta",
+   "event_id": "e71ac9e0-9710-4749-961d-7fa327f76447",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.506Z",
+   "required": false,
+   "seq": null,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+   "payload": {
+    "message_id": "f9c6552b-6464-46bf-bd14-3dd47bc97924",
+    "chunk": 1,
+    "text": "",
+    "thinking": "Let me think."
+   }
+  },
+  {
+   "v": 2,
+   "type": "message.delta",
+   "event_id": "85036308-2434-439d-8ea0-b0913ebe5313",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.544Z",
+   "required": false,
+   "seq": null,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+   "payload": {
+    "message_id": "f9c6552b-6464-46bf-bd14-3dd47bc97924",
+    "chunk": 2,
+    "text": "Mei keeps every",
+    "thinking": ""
+   }
+  },
+  {
+   "v": 2,
+   "type": "message.delta",
+   "event_id": "43c1205f-68e2-4608-8f64-978651c3f88e",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.581Z",
+   "required": false,
+   "seq": null,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+   "payload": {
+    "message_id": "f9c6552b-6464-46bf-bd14-3dd47bc97924",
+    "chunk": 3,
+    "text": " word, even acr",
+    "thinking": ""
+   }
+  },
+  {
+   "v": 2,
+   "type": "message.delta",
+   "event_id": "d82e1bbe-cd67-4e25-b283-d8086c0a5c41",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.610Z",
+   "required": false,
+   "seq": null,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+   "payload": {
+    "message_id": "f9c6552b-6464-46bf-bd14-3dd47bc97924",
+    "chunk": 4,
+    "text": "oss restarts.",
+    "thinking": ""
+   }
+  },
+  {
+   "v": 2,
+   "type": "message.completed",
+   "event_id": "c9393678-1c3f-4120-b4f8-ac4cb15be49b",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.610Z",
+   "required": true,
+   "seq": 7,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+   "payload": {
+    "message": {
+     "id": "f9c6552b-6464-46bf-bd14-3dd47bc97924",
+     "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+     "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+     "role": "assistant",
+     "content": "Mei keeps every word, even across restarts.",
+     "thinking": "Let me think.",
+     "metadata": {
+      "id": "fake",
+      "label": "Fake",
+      "model": "fake-1",
+      "duration_ms": 149,
+      "tokens": {
+       "input": 2127,
+       "output": 43
+      }
+     },
+     "created_at": 1796103051610
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "task.state_changed",
+   "event_id": "0d801b5d-0109-40b3-9ce9-1b12a53644cb",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.610Z",
+   "required": true,
+   "seq": 8,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+   "payload": {
+    "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+    "from": "RUNNING",
+    "to": "COMPLETED",
+    "error": null
+   }
+  },
+  {
+   "v": 2,
+   "type": "task.finished",
+   "event_id": "d259a0f1-f9dd-451b-9588-e7050d90c127",
+   "epoch": "ce68b0e4-1d81-44e4-8391-0296a3f499f0",
+   "at": "2026-12-01T05:30:51.611Z",
+   "required": true,
+   "seq": 9,
+   "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+   "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+   "payload": {
+    "task_id": "10df92e6-4c7d-4545-9654-7e3b96b87bac",
+    "state": "COMPLETED",
+    "error": null
+   }
+  }
+ ],
+ "expect": {
+  "conversation_id": "6baa1ae2-6ce4-46e3-a0f1-136ddbd3ae47",
+  "reply": "Mei keeps every word, even across restarts.",
+  "state": "COMPLETED"
+ }
+}

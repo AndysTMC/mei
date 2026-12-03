@@ -1,0 +1,285 @@
+"""Deciding one proposed action (§8.2 `policy.evaluate`, §13.3 approval cards).
+
+Validates the call against the capability's schema, works out what it would touch and where each
+resource came from, asks the policy engine, and builds the card the person sees when it asks.
+Pure apart from the reads it needs; the loop writes the outcome.
+"""
+
+import json
+import os
+import re
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+from mei.tools.base import WORKSPACE, Capability, CapabilityError, Effects, Env, Resource
+from mei.tools.registry import InvalidArguments, Registry
+from mei.domain.constants import TaskLimits
+from mei.domain.types import DisclosureScope
+from mei.ops.runtime import need
+from mei.guardrails import provenance
+from mei.protocol import ComputerSettings
+from mei.guardrails.engine import PRESETS, Decision, Facts, Grant, GrantRule, Subject, evaluate, rules_for
+from mei.memory.store import agent
+from mei.memory.store.db import Store
+
+MAX_REASON_CHARS = TaskLimits.MAX_REASON_CHARS
+REPEAT_LIMIT = TaskLimits.REPEAT_LIMIT  # a third identical call is refused (§8.2 repetition guard)
+
+_REASONS = {
+    "hard_deny": "Mei never lets a tool touch this (keys, keyrings, browser profiles, or Mei's own data)",
+    "sensitive": "this may hold passwords or keys",
+    "no_resources": "Mei can't tell what this would change",
+    "unknown_effect": "Mei can't tell what this would change",
+    "loses_data": "this can't be undone",
+    "visible_to_others": "other people would see this",
+    "untrusted_disclosure": "this would send something a file or page suggested off this computer",
+    "disclosure": "this sends data off this computer",
+    "protected_folder": "this changes a whole top-level folder",
+    "runs_code": "a file written here runs later (at login or in a terminal)",
+    "host_command": "this runs on your computer outside Mei's sandbox",
+    "needs_approval": "this changes something you didn't name",
+    "asks_first": "your approval setting asks before Mei changes things",
+    "after_reading": "Mei read a document in this task, and you didn't name this exactly",
+    "sees_screen": "Mei would see what's on your screen",
+}
+
+
+@dataclass(frozen=True)
+class Proposal:
+    cap: Capability
+    params: object
+    canonical: str
+    params_hash: str
+    effects: Effects
+    subjects: tuple[Subject, ...]  # paths as they really resolve
+    description: str
+    content: tuple[str, ...] = ()  # paths whose contents the result will carry
+    # Non-empty when unpointed read content will be sent to this cloud provider under cloud_files="pointed".
+    content_disclosure_provider: str = ""
+
+
+@dataclass(frozen=True)
+class Seen:
+    """What a decision may go by: the person's words in this task, and what Mei has read in it."""
+
+    user_texts: list[str]
+    untrusted_content: list[str]  # file contents and the like: where instructions hide
+    untrusted_other: list[str]  # listings and search results
+    workspace: Path | None = None  # the conversation's scratch folder: Mei's own, granted by design
+    pointed: tuple[Path, ...] = ()  # files and folders the person dropped on Mei: named, as if typed
+
+
+class Refused(Exception):
+    """The call can't even be judged: unknown tool, bad arguments, or nothing it names exists."""
+
+
+def prepare(registry: Registry, env: Env, action, seen: Seen) -> Proposal:
+    cap = registry.by_wire(action["tool"])
+    if cap is None:
+        raise Refused(f"There is no tool called {action['tool']}.")
+    try:
+        params = registry.decode(cap, action["arguments"])
+    except InvalidArguments as e:
+        raise Refused(str(e)) from None
+    available = cap.available(env)
+    if not available.ok:
+        raise Refused(f"{action['tool']} isn't available: {available.reason}")
+    try:
+        resources = cap.resources(params, env)
+        effects = cap.effects(params, env)
+        description = cap.describe(params, env)
+        content = tuple(str(_real(c)) if isinstance(c, Path) else c for c in cap.reads_content(params, env))
+    except CapabilityError as e:
+        raise Refused(e.message) from None
+    anchored = provenance.resolved_anchors(provenance.anchors(seen.user_texts, env, seen.pointed))
+    subjects = tuple(_subject(r, anchored, seen, env) for r in resources)
+    canonical, digest = registry.canonical(cap, params)
+    return Proposal(cap, params, canonical, digest, effects, subjects, description, content)
+
+
+def for_provider(proposal: Proposal, *, cloud: bool, cloud_files: str, provider_id: str = "") -> Proposal:
+    """Reading a file the person didn't point at, for a cloud model under "Files I point to", requires
+    explicit model-content disclosure for `provider_id` (§13.5, SEC-09) without mutating tool egress."""
+    if not (cloud and cloud_files == "pointed" and proposal.content):
+        return proposal
+    pointed = all(any(s.value == c and s.provenance == "user" for s in proposal.subjects) for c in proposal.content)
+    return proposal if pointed else replace(proposal, content_disclosure_provider=provider_id or "__cloud__")
+
+
+def _subject(r: Resource, anchored: list[Path], seen: Seen, env: Env) -> Subject:
+    if r.kind != "path":
+        names = (r.value, *r.aliases)
+        if any(_says(t, name) for t in seen.user_texts for name in names):
+            where = "user"
+        else:
+            where = "untrusted" if any(_says(t, r.value) for t in seen.untrusted_content) else "model"
+        return Subject(kind=r.kind, value=r.value, access=r.access, role=r.role, provenance=where,
+                       named=where == "user", label=r.aliases[0] if r.aliases else "")
+    if r.value == WORKSPACE or (seen.workspace and provenance.inside(_real(Path(r.value)), _real(seen.workspace))):
+        value = need(seen.workspace) if r.value == WORKSPACE else Path(r.value)
+        return Subject(kind="path", value=str(_real(value)), access=r.access, role=r.role, provenance="user",
+                       named=True)
+    path = Path(r.value)
+    is_named = provenance.named(path, anchored, seen.user_texts)
+    where = provenance.classify(path, anchored, seen.untrusted_content, seen.untrusted_other, env, is_named=is_named)
+    # Judged, recorded, and granted by where it really leads, not by how the model spelled it.
+    return Subject(kind="path", value=str(_real(path)), access=r.access, role=r.role, provenance=where,
+                   named=is_named)
+
+
+def _real(path: Path) -> Path:
+    return Path(os.path.realpath(path))
+
+
+def _says(text: str, name: str) -> bool:
+    """Does the text name this? Every word of the name appears in it ("make the text bigger" names
+    "bigger text"); ids like org.gnome.Nautilus count as one word."""
+    wanted = set(_WORD.findall(name.lower()))
+    return bool(wanted) and wanted <= set(_WORD.findall(text.lower()))
+
+
+_WORD = re.compile(r"\w+(?:[.-]\w+)*")  # "org.gnome.Nautilus" and "24-hour" are one word; "Files." is "files"
+
+
+def judge(store: Store, env: Env, task, proposal: Proposal, preset_name: str,
+          computer: ComputerSettings | None = None) -> Decision:
+    grants: list[Grant] = []
+    for row in agent.active_grants(store, task["id"]):
+        scope = agent.grant_disclosure(store, row)
+        content_provider = scope.provider_id if scope.allows_model_content(scope.provider_id) else ""
+        grants.append(Grant(
+            row["id"], row["capability"], tuple(GrantRule(**r) for r in json.loads(row["resources"])),
+            row["task_id"], discloses=scope.tool_off_machine, content_provider=content_provider,
+        ))
+    facts = Facts(
+        proposal.cap.name, proposal.cap.meta, proposal.effects, proposal.subjects, bool(task["tainted"]),
+        always_ask=proposal.cap.always_ask,
+        screen_ok=bool(computer and computer.see_without_asking),
+        content_disclosure_provider=proposal.content_disclosure_provider,
+    )
+    return evaluate(facts, PRESETS.get(preset_name, PRESETS["balanced"]), grants, env.rules, env.home)
+
+
+def repeated(store: Store, task_id: str, action_id: str, capability: str, params_hash: str) -> bool:
+    """The same call, the third time with nothing else done in between (decision 0035). Looking at a
+    window again after a click that worked is a new look, not a loop: something else succeeding since
+    starts the count again."""
+    return agent.count_recent_similar_actions(store, task_id, action_id, capability, params_hash) >= REPEAT_LIMIT
+
+
+def refusal_text(decision: Decision) -> str:
+    return f"Not allowed: {_REASONS.get(decision.reason, decision.reason)}. Don't try another way around it."
+
+
+def disclosure_scope(proposal: Proposal, *, provider_id: str, provider_label: str, cloud: bool,
+                     cloud_files: str) -> DisclosureScope:
+    """Compute the structured `DisclosureScope` separating tool egress from cloud model content."""
+    tool_off_machine = proposal.effects.disclosure == "off_machine"
+    sends_content = bool(cloud and proposal.content and cloud_files != "never")
+    sends_screen = bool(cloud and any(s.kind == "screen" and s.access == "read" for s in proposal.subjects))
+    return DisclosureScope(
+        tool_off_machine=tool_off_machine,
+        content=sends_content,
+        screen=sends_screen,
+        cloud=cloud,
+        provider_id=provider_id if cloud else "",
+        provider_label=provider_label if cloud else "",
+        cloud_files=cloud_files if cloud else "",
+    )
+
+
+def disclosure_meta(proposal: Proposal, *, provider_id: str, provider_label: str, cloud: bool,
+                    cloud_files: str) -> dict:
+    """Explicit off-machine disclosure facts bound to an approval card (SEC-01, SEC-09)."""
+    scope = disclosure_scope(proposal, provider_id=provider_id, provider_label=provider_label,
+                             cloud=cloud, cloud_files=cloud_files)
+    off_machine = scope.tool_off_machine or bool(proposal.content_disclosure_provider)
+    return {
+        "tool_off_machine": scope.tool_off_machine,
+        "off_machine": off_machine,
+        "content": scope.content,
+        "screen": scope.screen,
+        "discloses": scope.any_disclosure,
+        "cloud": scope.cloud,
+        "provider_id": scope.provider_id,
+        "provider_label": scope.provider_label,
+        "cloud_files": scope.cloud_files,
+    }
+
+
+def scope_from_card(card: dict | None) -> DisclosureScope:
+    """Extract a `DisclosureScope` from a stored approval card (fails closed on missing fields)."""
+    return DisclosureScope.from_card(card)
+
+
+def disclosure_expands(approved_card: dict | None, current: dict) -> bool:
+    """True if `current` discloses more off-machine data than `approved_card` showed (fails closed)."""
+    if not current.get("discloses"):
+        return False
+    prev = approved_card.get("disclosure") if isinstance(approved_card, dict) else None
+    if not isinstance(prev, dict):
+        return True
+    if current.get("tool_off_machine") and not prev.get("tool_off_machine"):
+        return True
+    if current.get("off_machine") and not prev.get("off_machine"):
+        return True
+    if current.get("content") and not prev.get("content"):
+        return True
+    if current.get("screen") and not prev.get("screen"):
+        return True
+    if current.get("cloud"):
+        if not prev.get("cloud"):
+            return True
+        if current.get("provider_id") and prev.get("provider_id") != current.get("provider_id"):
+            return True
+    return False
+
+
+def approval_discloses_content(card: dict | None, *, provider_id: str) -> bool:
+    """True only when an approval card explicitly disclosed sending read content to `provider_id`."""
+    return scope_from_card(card).allows_model_content(provider_id)
+
+
+def card(env: Env, proposal: Proposal, decision: Decision, *, why: str, read_from: list[str],
+         provider_label: str, cloud: bool, cloud_files: str = "pointed", provider_id: str = "") -> dict:
+    """What the approval card shows (§13.3): the action in words, what it touches and where each
+    thing came from, its effects in plain words, the model's stated reason, and what it read first."""
+    e = proposal.effects
+    disc = disclosure_meta(proposal, provider_id=provider_id, provider_label=provider_label,
+                           cloud=cloud, cloud_files=cloud_files)
+    effects = []
+    if e.mutates == "local":
+        effects.append("Changes things on this computer" + (" (backed up or reversible)" if e.undo == "recorded" else ""))
+    elif e.mutates == "unknown":
+        effects.append("Mei can't tell what this will change")
+    elif e.mutates == "external":
+        effects.append("Changes something outside this computer")
+    if e.loses_data:
+        effects.append("Can destroy data that can't be recovered")
+    if e.visibility == "others":
+        effects.append("Other people will see the result")
+    if disc["off_machine"]:
+        effects.append("Sends data off this computer")
+    if disc["content"]:
+        effects.append(f"What it reads is sent to {provider_label}")
+    if disc["screen"]:
+        effects.append(f"What it sees on your screen is sent to {provider_label}")
+    resources = [{"role": s.role, "kind": s.kind, "provenance": s.provenance,
+                  "value": env.show(s.value) if s.kind == "path" else s.label or s.value} for s in proposal.subjects]
+    scope_text = {"once": "Allow once"}
+    if "task" in decision.scopes:
+        scope_text["task"] = _grant_text(env, proposal, "for the rest of this task")
+    if "always" in decision.scopes:
+        scope_text["always"] = _grant_text(env, proposal, "from now on")
+    return {"title": proposal.description, "capability": proposal.cap.name, "why": why[:MAX_REASON_CHARS],
+            "why_is_models": True, "reason": decision.reason, "reason_text": _REASONS.get(decision.reason, ""),
+            "resources": resources, "effects": effects, "disclosure": disc,
+            "read_from": [env.show(p) for p in read_from][:5],
+            "scopes": list(decision.scopes), "default_scope": decision.default_scope, "scope_text": scope_text}
+
+
+def _grant_text(env: Env, proposal: Proposal, when: str) -> str:
+    folders = [env.show(r.value) for r in rules_for(proposal.subjects) if r.kind == "path"]
+    verb = proposal.cap.name.split(".")[-1].replace("_", " ")
+    where = " and ".join(dict.fromkeys(folders)) if folders else "these"
+    return f"Allow {verb} in {where} {when}"

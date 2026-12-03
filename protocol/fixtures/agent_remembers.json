@@ -1,0 +1,468 @@
+{
+ "description": "Mei saves what the person asked it to remember (memory.saved, user_stated), and the person undoes it (memory.deleted).",
+ "attach": {
+  "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+  "seq": 1,
+  "mode": "snapshot",
+  "snapshot": {
+   "conversations": []
+  },
+  "streams": []
+ },
+ "events": [
+  {
+   "v": 2,
+   "type": "conversation.created",
+   "event_id": "d1657c2a-d900-402e-99c2-2cfa6e905016",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.516Z",
+   "required": true,
+   "seq": 2,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": null,
+   "payload": {
+    "conversation": {
+     "id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+     "title": "Remember that my invoices go in Documents/Invoices",
+     "created_at": 1796103053516,
+     "updated_at": 1796103053516
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "message.completed",
+   "event_id": "92bcc7f2-153e-4ca8-81e4-98e3ca003545",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.516Z",
+   "required": true,
+   "seq": 3,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": null,
+   "payload": {
+    "message": {
+     "id": "0aae85c8-e07e-4533-ae98-94d7f9ba5e57",
+     "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+     "task_id": null,
+     "role": "user",
+     "content": "Remember that my invoices go in Documents/Invoices",
+     "thinking": null,
+     "metadata": {},
+     "created_at": 1796103053516
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "task.accepted",
+   "event_id": "d812b823-de16-4902-b9ec-8e723aea0aa1",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.516Z",
+   "required": true,
+   "seq": 4,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "task": {
+     "id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+     "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+     "state": "ACCEPTED",
+     "input_message_id": "0aae85c8-e07e-4533-ae98-94d7f9ba5e57",
+     "error": null,
+     "created_at": 1796103053516,
+     "updated_at": 1796103053516,
+     "mode": "INTERACTIVE",
+     "plan": {},
+     "outcome": null
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "task.state_changed",
+   "event_id": "ef112a2e-59b1-4517-964b-d1042a61f4fb",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.517Z",
+   "required": true,
+   "seq": 5,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+    "from": "ACCEPTED",
+    "to": "RUNNING",
+    "error": null
+   }
+  },
+  {
+   "v": 2,
+   "type": "model.started",
+   "event_id": "4580a742-4c05-420b-9179-4d38a39fb265",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.518Z",
+   "required": true,
+   "seq": 6,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+    "turn_id": "8caf0674-43ef-4aeb-a36f-2d796ce6fce8",
+    "attempt": 1,
+    "message_id": "d6ac18af-ecb5-42b7-93d4-5fa63564f11f",
+    "provider": {
+     "id": "fake",
+     "label": "Fake",
+     "model": "fake-1"
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "message.completed",
+   "event_id": "88e58bab-e2c3-4d95-9057-854a9a60da46",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.524Z",
+   "required": true,
+   "seq": 7,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "message": {
+     "id": "d6ac18af-ecb5-42b7-93d4-5fa63564f11f",
+     "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+     "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+     "role": "assistant",
+     "content": "",
+     "thinking": null,
+     "metadata": {
+      "id": "fake",
+      "label": "Fake",
+      "model": "fake-1",
+      "duration_ms": 5,
+      "tokens": {
+       "input": 2169,
+       "output": 0
+      }
+     },
+     "created_at": 1796103053524
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "action.proposed",
+   "event_id": "511ebfe0-be98-4e32-8026-43bfbe376cb3",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.524Z",
+   "required": false,
+   "seq": 8,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "action": {
+     "id": "d9590200-3867-408c-8ccd-9b824d8b1c74",
+     "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+     "batch_id": "28e79437-9adb-41de-a350-3372201c9841",
+     "message_id": "d6ac18af-ecb5-42b7-93d4-5fa63564f11f",
+     "position": 0,
+     "tool": "memory_save",
+     "capability": null,
+     "description": "",
+     "execution": "PROPOSED",
+     "verification": "not_applicable",
+     "disposition": "none",
+     "decision": null,
+     "decision_reason": null,
+     "error": null,
+     "summary": "",
+     "effects": null,
+     "resources": [],
+     "undo_recorded": false,
+     "pictures": 0,
+     "created_at": 1796103053524,
+     "finished_at": null
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "policy.decided",
+   "event_id": "0ce86c90-1171-4962-97f7-8b66f09d2a63",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.527Z",
+   "required": false,
+   "seq": 9,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "action": {
+     "id": "d9590200-3867-408c-8ccd-9b824d8b1c74",
+     "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+     "batch_id": "28e79437-9adb-41de-a350-3372201c9841",
+     "message_id": "d6ac18af-ecb5-42b7-93d4-5fa63564f11f",
+     "position": 0,
+     "tool": "memory_save",
+     "capability": "memory.save",
+     "description": "Remember: Invoices go in Documents/Invoices",
+     "execution": "AUTHORIZED",
+     "verification": "not_applicable",
+     "disposition": "none",
+     "decision": "allow",
+     "decision_reason": "meta",
+     "error": null,
+     "summary": "",
+     "effects": {
+      "mutates": "no",
+      "undo": "n/a",
+      "visibility": "private",
+      "disclosure": "none",
+      "loses_data": false
+     },
+     "resources": [],
+     "undo_recorded": false,
+     "pictures": 0,
+     "created_at": 1796103053524,
+     "finished_at": null
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "action.started",
+   "event_id": "cc682e1e-999d-4c0d-9b9c-bf0e1a58a398",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.527Z",
+   "required": false,
+   "seq": 10,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "action": {
+     "id": "d9590200-3867-408c-8ccd-9b824d8b1c74",
+     "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+     "batch_id": "28e79437-9adb-41de-a350-3372201c9841",
+     "message_id": "d6ac18af-ecb5-42b7-93d4-5fa63564f11f",
+     "position": 0,
+     "tool": "memory_save",
+     "capability": "memory.save",
+     "description": "Remember: Invoices go in Documents/Invoices",
+     "execution": "STARTED",
+     "verification": "not_applicable",
+     "disposition": "none",
+     "decision": "allow",
+     "decision_reason": "meta",
+     "error": null,
+     "summary": "",
+     "effects": {
+      "mutates": "no",
+      "undo": "n/a",
+      "visibility": "private",
+      "disclosure": "none",
+      "loses_data": false
+     },
+     "resources": [],
+     "undo_recorded": false,
+     "pictures": 0,
+     "created_at": 1796103053524,
+     "finished_at": null
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "memory.saved",
+   "event_id": "2221058b-2e62-4b20-947b-fdc8e1609339",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.528Z",
+   "required": true,
+   "seq": 11,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "memory": {
+     "id": "e1cebb89-209f-4074-bf11-2c1836101c4f",
+     "kind": "profile",
+     "text": "Invoices go in Documents/Invoices",
+     "provenance": "user_stated",
+     "status": "active",
+     "sensitivity": "normal",
+     "pinned": false,
+     "source_task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+     "source_conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+     "use_count": 0,
+     "created_at": 1796103053527,
+     "updated_at": 1796103053527,
+     "last_used_at": null
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "action.finished",
+   "event_id": "5654b633-15fe-4563-8b91-f16b3a12d4c5",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.528Z",
+   "required": false,
+   "seq": 12,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "action": {
+     "id": "d9590200-3867-408c-8ccd-9b824d8b1c74",
+     "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+     "batch_id": "28e79437-9adb-41de-a350-3372201c9841",
+     "message_id": "d6ac18af-ecb5-42b7-93d4-5fa63564f11f",
+     "position": 0,
+     "tool": "memory_save",
+     "capability": "memory.save",
+     "description": "Remember: Invoices go in Documents/Invoices",
+     "execution": "SUCCEEDED",
+     "verification": "not_applicable",
+     "disposition": "none",
+     "decision": "allow",
+     "decision_reason": "meta",
+     "error": null,
+     "summary": "Remembered: Invoices go in Documents/Invoices",
+     "effects": {
+      "mutates": "no",
+      "undo": "n/a",
+      "visibility": "private",
+      "disclosure": "none",
+      "loses_data": false
+     },
+     "resources": [],
+     "undo_recorded": false,
+     "pictures": 0,
+     "created_at": 1796103053524,
+     "finished_at": 1796103053528
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "model.started",
+   "event_id": "1a8b7d49-ab5b-4b43-89c4-c59bde3c55b1",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.530Z",
+   "required": true,
+   "seq": 13,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+    "turn_id": "fb1320d4-1ae7-47ad-bb90-9fb21295abe0",
+    "attempt": 2,
+    "message_id": "ac2f936e-2bec-4089-a0c9-07deca755d02",
+    "provider": {
+     "id": "fake",
+     "label": "Fake",
+     "model": "fake-1"
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "message.delta",
+   "event_id": "32b0db1c-8aad-497b-b8e5-fc2834138759",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.535Z",
+   "required": false,
+   "seq": null,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "message_id": "ac2f936e-2bec-4089-a0c9-07deca755d02",
+    "chunk": 1,
+    "text": "Got it.",
+    "thinking": ""
+   }
+  },
+  {
+   "v": 2,
+   "type": "message.completed",
+   "event_id": "bee7542b-d5bc-4698-9ff0-31bca4c8c6e7",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.535Z",
+   "required": true,
+   "seq": 14,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "message": {
+     "id": "ac2f936e-2bec-4089-a0c9-07deca755d02",
+     "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+     "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+     "role": "assistant",
+     "content": "Got it.",
+     "thinking": null,
+     "metadata": {
+      "id": "fake",
+      "label": "Fake",
+      "model": "fake-1",
+      "duration_ms": 5,
+      "tokens": {
+       "input": 2301,
+       "output": 7
+      }
+     },
+     "created_at": 1796103053535
+    }
+   }
+  },
+  {
+   "v": 2,
+   "type": "task.state_changed",
+   "event_id": "bbee5c8e-671d-482a-83bf-2efbd8eb264a",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.536Z",
+   "required": true,
+   "seq": 15,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+    "from": "RUNNING",
+    "to": "COMPLETED",
+    "error": null
+   }
+  },
+  {
+   "v": 2,
+   "type": "task.finished",
+   "event_id": "070bdfe5-a8da-4117-93c9-b40dc3e5a014",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.536Z",
+   "required": true,
+   "seq": 16,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+   "payload": {
+    "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+    "state": "COMPLETED",
+    "error": null
+   }
+  },
+  {
+   "v": 2,
+   "type": "memory.deleted",
+   "event_id": "015c5b98-d644-45b0-90ac-9d0bf09e2d10",
+   "epoch": "7a88aed5-2978-49da-a8e5-b9e77e1fce1e",
+   "at": "2026-12-01T05:30:53.536Z",
+   "required": true,
+   "seq": 17,
+   "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+   "task_id": null,
+   "payload": {
+    "memory_id": "e1cebb89-209f-4074-bf11-2c1836101c4f"
+   }
+  }
+ ],
+ "undone_at": 16,
+ "expect": {
+  "conversation_id": "988e54a1-98bc-4737-b978-e0c790a91c0d",
+  "task_id": "96300335-ac5f-47fe-9026-0cbb5aee4326",
+  "memory_id": "e1cebb89-209f-4074-bf11-2c1836101c4f",
+  "text": "Invoices go in Documents/Invoices",
+  "provenance": "user_stated"
+ }
+}

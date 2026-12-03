@@ -1,0 +1,3 @@
+# PyGObject comes from the system Python (the desktop worker runs there), not from this project's
+# environment. These stubs only tell the type checker that the imports exist; everything is untyped.
+def require_version(namespace: str, version: str) -> None: ...
